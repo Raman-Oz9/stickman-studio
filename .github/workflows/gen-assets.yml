@@ -1,5 +1,7 @@
 name: Generate 2D assets (Cloudflare flux)
 on:
+  schedule:
+    - cron: "20 0 * * *"
   workflow_dispatch:
     inputs:
       only: { description: "optional name filters, space separated", required: false, default: "" }

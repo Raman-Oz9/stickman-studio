@@ -38,6 +38,13 @@ var ST = (function () {
     ctx.scale(zl, zl); ctx.translate(-cam.x * p, -cam.y * p);
     fn(); ctx.restore();
   }
+
+  // ---- generated image assets (Cloudflare flux): S.img(name) -> Image|null ; S.drawProp(name, cx, baseY, w, flip) ----
+  var IMGS = {}, imgPending = 0, imgNames = [];
+  function loadAssets() { try { var xr = new XMLHttpRequest(); xr.open("GET", "assets/index.json", false); xr.send(); imgNames = JSON.parse(xr.responseText); } catch (e) { imgNames = []; } imgNames.forEach(function (n) { var im = new Image(); imgPending++; im.onload = im.onerror = function () { imgPending--; }; im.src = "assets/" + n + ".png"; IMGS[n] = im; }); }
+  function img(n) { var im = IMGS[n]; return im && im.complete && im.naturalWidth ? im : null; }
+  function drawProp(n, cx, by, w, flip, alpha) { var im = img(n); if (!im) return false; var h = w * im.naturalHeight / im.naturalWidth; ctx.save(); if (alpha != null) ctx.globalAlpha = alpha; ctx.translate(cx, by); if (flip) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore(); return true; }
+  loadAssets(); window.__assetsReady = function () { return imgPending === 0; };
   function screenOfWorld(wx, wy) { var zl = cam.z; return [VW / 2 + (wx - cam.x) * zl, VH * HOR + (wy - cam.y) * zl]; }
   // visible world rectangle for a layer (for filling)
   function viewRect(p) { var zl = 1 + (cam.z - 1) * (0.25 + 0.75 * Math.min(1.2, p)); return { l: cam.x * p - VW / 2 / zl - 40, r: cam.x * p + VW / 2 / zl + 40, t: cam.y * p - VH * HOR / zl - 40, b: cam.y * p + VH * (1 - HOR) / zl + 40, z: zl }; }
@@ -55,6 +62,6 @@ var ST = (function () {
   function rrect(x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 
   return { EXPORT: EXPORT, cv: cv, ctx: ctx, get VW() { return VW; }, get VH() { return VH; }, get SC() { return SC; }, hex: hex, rgb: rgb, mix: mix, dk: dk, lt: lt, alpha: alpha, AMB: AMB, tint: tint,
-    lerp: lerp, clamp: clamp, ease: ease, easeOut: easeOut, rng: rng, noise1: noise1, cam: cam, layer: layer, screenOfWorld: screenOfWorld, viewRect: viewRect,
+    lerp: lerp, clamp: clamp, ease: ease, easeOut: easeOut, rng: rng, noise1: noise1, cam: cam, layer: layer, img: img, drawProp: drawProp, screenOfWorld: screenOfWorld, viewRect: viewRect,
     path: path, smooth: smooth, vgrad: vgrad, hgrad: hgrad, rgrad: rgrad, rrect: rrect, resize: resize, get time() { return time; }, set time(v) { time = v; }, HOR: HOR };
 })();

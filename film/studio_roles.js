@@ -179,7 +179,7 @@
 
   // ---- role kinds (variant 2 = alternate skin/hair/colour) ----
   var SK = ["#e3b68e", "#8a5a3a", "#c8946a", "#f2c7a3"], HR = ["#3a2a1c", "#16100d", "#6a4a2a", "#9a9a9a"];
-  function R2(name, base) { K[name] = Object.assign({ skin: SK[0], hair: HR[0], style: "short", eye: "#3a2a1a", shoe: "#222", boots: "#222", w: 1 }, base); var b2 = Object.assign({}, K[name], { skin: SK[1], hair: HR[1] }, base.alt || {}); K[name + "2"] = b2; }
+  function R2(name, base) { K[name] = Object.assign({ skin: SK[0], hair: HR[0], style: base.female ? "long" : "short", eye: "#3a2a1a", shoe: "#222", boots: "#222", w: 1 }, base); var b2 = Object.assign({}, K[name], { skin: SK[1], hair: HR[1] }, base.alt || {}); K[name + "2"] = b2; }
   R2("doctor", { suit: "coat", tunic: "#f7f9fb", sleeve: "#f7f9fb", pants: "#3a4a68", acc: ["steth"], item: "clipboard" });
   R2("surgeon", { suit: "scrubs", tunic: "#2aa6a0", sleeve: "#2aa6a0", pants: "#2aa6a0", helmet: "surgcap", helm: "#2aa6a0", glove: "#e8f4f4", shoe: "#e8f4f4", boots: "#e8f4f4", style: "none" });
   R2("nurse", { suit: "scrubs", tunic: "#5aa8e0", sleeve: "#5aa8e0", pants: "#5aa8e0", acc: ["steth"], style: "bob", female: true, w: 0.9, shoe: "#fff", boots: "#fff" });

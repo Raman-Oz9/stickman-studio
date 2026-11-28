@@ -708,6 +708,22 @@
   // ---- cinematic polish: foreground silhouettes with parallax + soft bloom ----
   var bcv = document.createElement("canvas"), bctx = bcv.getContext("2d");
   function bloom() { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); var w = S.cv.width, hh = S.cv.height, bw = w >> 2, bh = hh >> 2; if (bcv.width !== bw) { bcv.width = bw; bcv.height = bh; } bctx.clearRect(0, 0, bw, bh); bctx.filter = "blur(6px) brightness(1.1) saturate(1.2)"; bctx.drawImage(S.cv, 0, 0, bw, bh); bctx.filter = "none"; ctx.globalCompositeOperation = "screen"; ctx.globalAlpha = 0.14; ctx.drawImage(bcv, 0, 0, w, hh); ctx.restore(); }
+
+  // cinematic atmosphere: god rays, depth haze at several parallax depths, drifting dust, soft foreground bokeh, grade
+  function atmos(sc, shot) {
+    var tod = sc.tod || "day"; if (sc.tags && /^s_station|launch|cabin/.test(sc.tags)) return; var t = S.time, VW = S.VW, VH = S.VH;
+    var warm = tod === "day" ? [255, 226, 160] : tod === "dusk" ? [255, 150, 90] : tod === "night" ? [120, 150, 255] : [255, 220, 170];
+    // volumetric light shafts from top-right
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; for (var i = 0; i < 5; i++) { var a = 0.9 + i * 0.16 + Math.sin(t * 0.25 + i) * 0.03, ox = VW * (0.92 + Math.sin(t * 0.1) * 0.03), w0 = 0.05 + (i % 3) * 0.02, g = ctx.createLinearGradient(ox, -40, ox - Math.cos(a) * VH * 1.2, VH * 0.9); g.addColorStop(0, "rgba(" + warm + "," + (tod === "night" ? 0.035 : 0.06) + ")"); g.addColorStop(1, "rgba(" + warm + ",0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(ox - 20, -40); ctx.lineTo(ox + 40, -40); ctx.lineTo(ox - Math.cos(a) * VH * 1.2 + VW * w0, VH * 0.9); ctx.lineTo(ox - Math.cos(a) * VH * 1.2 - VW * w0, VH * 0.9); ctx.closePath(); ctx.fill(); } ctx.restore();
+    // layered mist: far (cool, slow) and near (drifting)
+    [[0.35, 0.10, 0.62], [1.25, 0.07, 0.8]].forEach(function (m) { S.layer(m[0], function () { var vr = S.viewRect(m[0]); var by = m[0] < 1 ? -60 : 40; var gg = ctx.createLinearGradient(0, by - 200, 0, by + 160); gg.addColorStop(0, "rgba(255,245,230,0)"); gg.addColorStop(0.55, "rgba(" + (tod === "night" ? "90,100,150" : "255,238,214") + "," + m[1] * 1.4 + ")"); gg.addColorStop(1, "rgba(255,245,230,0)"); ctx.fillStyle = gg; ctx.fillRect(vr.l - 60, by - 200, vr.r - vr.l + 120, 360); for (var q = 0; q < 6; q++) { var cx = ((q * 523 + t * (12 + q * 3)) % (vr.r - vr.l + 600)) + vr.l - 300; ctx.fillStyle = "rgba(255,248,236," + m[1] * 0.6 + ")"; ctx.beginPath(); ctx.ellipse(cx, by + (q % 3) * 22, 260, 46, 0, 0, 6.283); ctx.fill(); } }); });
+    // dust motes with parallax
+    [[0.8, 14, 0.35], [1.4, 9, 0.5]].forEach(function (d) { S.layer(d[0], function () { var vr = S.viewRect(d[0]); for (var k = 0; k < d[1]; k++) { var px = vr.l + ((k * 197 + t * (8 + k)) % (vr.r - vr.l)), py = vr.t + ((k * 131 + Math.sin(t * 0.6 + k) * 40 + t * 6) % (vr.b - vr.t)); ctx.fillStyle = "rgba(255,240,200," + d[2] * (0.4 + 0.6 * Math.abs(Math.sin(t + k))) + ")"; ctx.beginPath(); ctx.arc(px, py, 1.6 + (k % 3), 0, 6.283); ctx.fill(); } }); });
+    // soft out-of-focus foreground bokeh (framing)
+    S.layer(2.1, function () { var vr = S.viewRect(2.1); for (var k = 0; k < 5; k++) { var px = vr.l + ((k * 349 + 80) % (vr.r - vr.l)), py = vr.b - 30 - (k % 3) * 60; var g = ctx.createRadialGradient(px, py, 4, px, py, 70 + k * 12); g.addColorStop(0, "rgba(" + warm + ",0.16)"); g.addColorStop(1, "rgba(" + warm + ",0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, 80 + k * 12, 0, 6.283); ctx.fill(); } });
+    // grade: warm highlights top, cool shadows bottom
+    var gr = ctx.createLinearGradient(0, 0, 0, VH); gr.addColorStop(0, "rgba(" + warm + ",0.06)"); gr.addColorStop(1, "rgba(20,30,70,0.12)"); ctx.fillStyle = gr; ctx.fillRect(0, 0, VW, VH);
+  }
   function fgDeco(sc, shot) {
     if (shot.nochars && !sc.fgdeco) return; var tag = sc.tags || "", era = sc.era || ""; if (/launch|cabin|approach|sub|dive|whale|trench/.test(tag) && !/launch/.test(tag)) return;
     var dark = { dusk: 0.55, night: 0.8, storm: 0.6 }[sc.tod] || 0.25;
@@ -751,7 +767,7 @@
     // over-the-shoulder / foreground characters (nearer layer, soft)
     if (shot.fg) { shot.fg.forEach(function (f) { var base = chars[f.id]; if (!base.show) return; var cl = Object.create(base); cl.x = (f.abs != null ? f.abs : base.x + (f.dx || 0)); cl.view = f.view || "back"; cl.face = f.face || base.face; cl.pose = f.pose || base.pose; cl.s = f.s || 1; cl.y = f.y || 0; S.layer(f.layer || 1.5, function () { CH.draw(cl); }); }); }
     if (sc.foreground) sc.foreground();
-    fgDeco(sc, shot);
+    fgDeco(sc, shot); atmos(sc, shot);
     weatherFx(shot.weather || sc.weather, dt);
     // noun pop-up: icon of the noun just spoken (props library from studio_props.js)
     if (false && window.PR && capHi >= 0 && capWords[capHi]) { var nn = capWords[capHi].w.replace(/[^A-Za-z]/g, "").toLowerCase().replace(/s$/, ""), age = S.time - (popT || 0); if (nn !== popN) { popN = nn; popT = S.time; age = 0; } if (PR.has(nn) && age < 2.2) { var pa = Math.min(1, age / 0.25), po = age > 1.7 ? (2.2 - age) / 0.5 : 1, sc2 = (0.6 + 0.4 * S.easeOut(pa)) * 1.25 * (1 + 0.05 * Math.sin(age * 5)); ctx.save(); ctx.globalAlpha = po; ctx.fillStyle = "rgba(255,248,225,.82)"; ctx.beginPath(); ctx.arc(VW * 0.78, VH * 0.17, 95 * sc2, 0, 6.283); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = "rgba(60,40,20,.55)"; ctx.stroke(); PR.draw(nn, VW * 0.78, VH * 0.17, sc2, S.time); ctx.restore(); } }

@@ -41,7 +41,7 @@ var ST = (function () {
 
   // ---- generated image assets (Cloudflare flux): S.img(name) -> Image|null ; S.drawProp(name, cx, baseY, w, flip) ----
   var IMGS = {}, imgPending = 0, imgNames = [];
-  function loadAssets() { try { var xr = new XMLHttpRequest(); xr.open("GET", "assets/index.json", false); xr.send(); imgNames = JSON.parse(xr.responseText); } catch (e) { imgNames = []; } imgNames.forEach(function (n) { var im = new Image(); imgPending++; im.onload = im.onerror = function () { imgPending--; }; im.src = "assets/" + n + ".png"; IMGS[n] = im; }); }
+  function loadAssets() { try { var xr = new XMLHttpRequest(); xr.open("GET", "assets/index.json", false); xr.send(); imgNames = JSON.parse(xr.responseText).filter(function (n) { return typeof n === "string" && n !== "index.json"; }); } catch (e) { imgNames = []; } imgNames.forEach(function (n) { var im = new Image(); imgPending++; im.onload = im.onerror = function () { imgPending--; }; im.src = "assets/" + n + ".png"; IMGS[n] = im; }); }
   function img(n) { var im = IMGS[n]; return im && im.complete && im.naturalWidth ? im : null; }
   function drawProp(n, cx, by, w, flip, alpha) { var im = img(n); if (!im) return false; var h = w * im.naturalHeight / im.naturalWidth; ctx.save(); if (alpha != null) ctx.globalAlpha = alpha; ctx.translate(cx, by); if (flip) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore(); return true; }
   loadAssets(); window.__assetsReady = function () { return imgPending === 0; };

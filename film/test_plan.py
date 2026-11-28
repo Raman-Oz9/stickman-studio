@@ -57,5 +57,33 @@ class TestPlanScenes(unittest.TestCase):
                 self.assertIn("object", scene)
                 self.assertIn("camera_intent", scene)
 
+
+    def test_camera_intents_follow_story_meaning(self):
+        cases = [
+            ("The king stood before the towering castle.", "low_angle", {"low", "wide", "push"}),
+            ("The soldiers filled the marketplace as the crowd gathered.", "overhead", {"high", "aerial", "crane"}),
+            ("The caravan travelled across the desert.", "tracking", {"establishing", "follow", "side"}),
+            ("She discovered a hidden crown beneath the temple.", "detail", {"push", "closeup", "pull"}),
+            ('The queen whispered, "We must leave now."', "reaction", {"ots", "closeup", "pull"}),
+            ("The camera swept over the vast kingdom and its skyline.", "aerial", {"aerial", "crane", "follow"}),
+        ]
+        for text, expected_intent, expected_shots in cases:
+            with self.subTest(text=text):
+                scene = plan(text)[0]
+                self.assertEqual(scene["camera_intent"], expected_intent)
+                self.assertTrue(expected_shots.intersection(scene["shots"]))
+
+    def test_camera_shot_names_are_executable_presets(self):
+        allowed = {
+            "wide", "follow", "track", "closeup", "rack", "push", "pull",
+            "side", "back", "dolly", "ots", "orbit", "approach", "crane",
+            "pan", "whip", "establishing", "aerial", "high", "low", "ground",
+            "silhouette", "dutch"
+        }
+        for path in glob.glob(os.path.join(os.path.dirname(__file__), "..", "docs", "scripts", "*.txt")):
+            with open(path, encoding="utf8") as f:
+                for scene in plan(f.read()):
+                    self.assertTrue(set(scene["shots"]).issubset(allowed), (path, scene["shots"]))
+
 if __name__ == "__main__":
     unittest.main()

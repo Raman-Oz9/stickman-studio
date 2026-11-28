@@ -85,21 +85,53 @@ ROLE = [("surgeon", r"\b(surgeon|surgery|operating (room|theatre|theater)|scalpe
         ("viking", r"\b(viking|vikings|longship)\b"),
         ("detective", r"\b(detective|investigated|clues|mystery)\b")]
 
-CAMERA_INTENTS = ["wide", "closeup", "follow", "pan", "crane", "push", "orbit", "establishing"]
+CAMERA_INTENTS = ["establishing", "tracking", "reaction", "overhead", "low_angle", "aerial", "detail", "orbit"]
 
 def pick(tbl, t, default):
     for k, rx in tbl:
         if re.search(rx, t, re.I): return k
     return default
 
-def shots_for(loc, act, i, quote):
-    if quote: return ["ots", "closeup", "side"]
-    if act == "fight": return ["wide", "ots", "closeup"]
-    if act in ("march", "explore"): return ["approach", "orbit", "back"]
+def camera_intent_for(loc, act, text, quote=None):
+    """Choose a camera approach from narrative meaning, not a blind repeating cycle."""
+    low = text.lower()
+    if quote or re.search(r"\b(shocked|terrified|surprised|whispered)\b", low):
+        return "reaction"
+    if re.search(r"\b(discovered|realised|realized|found|finds|noticed|examined|revealed|uncovered|secret|clue|detail|object)\b", low):
+        return "detail"
+    if re.search(r"\b(army|armies|crowd|marketplace|market|fleet|soldiers|settlement|procession)\b", low):
+        return "overhead"
+    if re.search(r"\b(king|queen|pharaoh|castle|fortress|palace|monument|towering|colossal|giant)\b", low):
+        return "low_angle"
+    if re.search(r"\b(aerial|overhead|swept over|flew over|from above|panorama|skyline|entire kingdom|vast landscape)\b", low):
+        return "aerial"
+    if act in ("march", "explore") or re.search(r"\b(travelled|traveled|journeyed|crossed|rode|riding|driving|sailed|running|walking|followed|moved through)\b", low):
+        return "tracking"
+    if loc in ("cliff", "space", "ocean", "snow", "volcano"):
+        return "aerial"
+    if re.search(r"\b(sunset|sunrise|dusk|backlit|silhouette)\b", low):
+        return "establishing"
+    return "establishing"
+
+
+def shots_for(loc, act, i, quote, text="", intent=None):
+    """Translate the director's intent into executable, continuous camera moves."""
+    if quote: return ["ots", "closeup", "pull"]
+    if act == "fight":
+        return ["wide", "dutch", "follow"] if re.search(r"\b(storm|chaos|chaotic|battlefield)\b", text, re.I) else ["wide", "ots", "closeup"]
     if act == "kneel": return ["back", "closeup", "crane"]
-    if loc in ("cliff", "space", "ocean"): return ["orbit", "back", "crane"]
-    cyc = [["wide", "approach", "closeup"], ["crane", "orbit", "closeup"], ["back", "ots", "wide"], ["follow", "orbit", "closeup"]]
-    return cyc[i % 4]
+    if intent == "reaction": return ["ots", "closeup", "pull"]
+    if intent == "overhead": return ["high", "aerial", "crane"]
+    if intent == "low_angle": return ["low", "wide", "push"]
+    if intent == "aerial": return ["aerial", "crane", "follow"]
+    if intent == "tracking": return ["establishing", "follow", "side"]
+    if intent == "detail": return ["push", "closeup", "pull"]
+    if intent == "orbit": return ["orbit", "follow", "closeup"]
+    if intent == "establishing": return ["establishing", "aerial", "follow"]
+    if act in ("march", "explore"): return ["approach", "follow", "back"]
+    if loc in ("cliff", "space", "ocean"): return ["aerial", "orbit", "crane"]
+    cyc = [["establishing", "approach", "closeup"], ["crane", "orbit", "closeup"], ["back", "ots", "wide"], ["follow", "orbit", "closeup"]]
+    return cyc[i % len(cyc)]
 
 def speaker_of(s, era, role=None):
     m = re.search(r"\b([Ss]he|[Hh]e|[Tt]he [a-z]+|[A-Z][a-z]+)\s+(said|whispered|asked|replied)", s)
@@ -161,7 +193,7 @@ def plan(text):
             nouns = [w for w in NOUNS if re.search(r"\b" + w + r"\b", low)]
             named_obj = nouns[0] if nouns else ("item" if not quote else "speech")
             
-            camera_intent = CAMERA_INTENTS[(beat_counter + b_idx) % len(CAMERA_INTENTS)]
+            camera_intent = camera_intent_for(loc, act, clause, quote)
             
             chars = [{"role": "hero", "kind": "hero", "action": act}]
             if re.search(r"\b(queen|she|her)\b", low): chars.append({"role": "queen", "kind": "queen", "action": "talk"})
@@ -188,7 +220,7 @@ def plan(text):
                 "characters": chars,
                 "nouns": nouns,
                 "mood": mood,
-                "shots": shots_for(loc, act, i, quote),
+                "shots": shots_for(loc, act, beat_counter + b_idx, quote, clause, camera_intent),
                 "action": act,
                 "object": named_obj,
                 "camera_intent": camera_intent

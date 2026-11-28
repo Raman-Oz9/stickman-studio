@@ -68,3 +68,18 @@ If the production tool cannot execute a requested camera move, say so instead of
 
 ## Where this lives in the stickman-studio repo
 Full spec text: `docs/CINEMATIC_CAMERA_SKILL.txt`. Camera implementation: `remotion/src/videos/story/camera.ts` (levels env/char/upper/face/eyes/low/high, moves reveal/push/pull/pan/descend/orbit/hold, reaction push + hold). Storyboard planner: `remotion/scripts/plan_story.py`. Pipeline: workflow `story-video.yml` (script -> Gemini storyboard -> Kokoro narration -> sharded Remotion render -> music/SFX mix).
+ 
+## Master visual and cinematography standard
+Follow `docs/MASTER_2D_CINEMATIC_PRODUCTION_STANDARD.md` for the complete visual contract. The target is premium hand-drawn 2D animation with painted environments, coherent outlines, clear silhouettes, rich foreground/middle/background separation, atmospheric perspective, controlled cinematic grading and subtle living-world animation. Preserve the existing character art identity and use camera framing—not object stretching—to achieve scale.
+
+### Semantic camera direction
+The scene planner must choose camera intent from the actual narration rather than cycling through shot types blindly. The renderer supports these added camera presets:
+- `establishing`: wide geography reveal with a gradual move inward.
+- `aerial` / `high`: elevated overview using wider scale and parallax.
+- `low`: lower framing and a gradual push for monumental subjects.
+- `ground`: low-level follow framing.
+- `pull`: close-to-wide context reveal.
+- `silhouette`: backlit dramatic composition with darkened character rendering.
+- `dutch`: restrained fixed-angle tilt, used only when motivated.
+
+These are layered-2D camera compositions. They do not simulate a physically pitched 3D camera. Camera motion must remain eased and continuous; horizon roll is stable, not oscillating.

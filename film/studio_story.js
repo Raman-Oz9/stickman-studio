@@ -662,6 +662,12 @@
         else if (name === "orbit") { o.yaw = function (v) { return lerp(-0.32, 0.32, ease(v)); }; o.orbit = true; o.cam = function (v) { return { x: A.x, y: -200, z: lerp(1.2, 1.5, ease(v)) }; }; }
         else if (name === "approach") { o.approach = true; o.views = { A: "front" }; o.cam = function (v) { return { x: A.ax || 0, y: -200, z: lerp(0.9, 1.35, ease(v)) }; }; }
         else if (name === "crane") o.cam = function (v) { return { x: A.x, y: lerp(-190, -420, ease(v)), z: lerp(1.2, 0.7, ease(v)) }; };
+        else if (name === "establishing") o.cam = function (v) { return { x: A.x * 0.3, y: lerp(-260, -205, ease(v)), z: lerp(0.68, 0.88, ease(v)) }; };
+        else if (name === "aerial" || name === "high") { o.aerial = true; o.cam = function (v) { return { x: A.x * 0.25, y: lerp(-430, -315, ease(v)), z: lerp(0.58, 0.78, ease(v)) }; }; }
+        else if (name === "low" || name === "ground") o.cam = function (v) { return { x: A.x + 20, y: lerp(-92, -132, ease(v)), z: lerp(1.05, 1.24, ease(v)) }; };
+        else if (name === "pull") o.cam = function (v) { return { x: A.x, y: lerp(-250, -190, ease(v)), z: lerp(2.0, 0.82, ease(v)) }; };
+        else if (name === "silhouette") { o.silhouette = true; o.cam = function (v) { return { x: A.x * 0.25, y: -190, z: lerp(0.78, 0.92, ease(v)) }; }; }
+        else if (name === "dutch") { o.roll = 0.045; o.cam = function (v) { return { x: lerp(A.x - 150, A.x + 150, ease(v)), y: -190, z: lerp(0.95, 1.08, ease(v)) }; }; }
         else if (name === "pan" || name === "whip") o.cam = function (v) { return { x: lerp(A.x - 180, A.x + 180, ease(v)), y: -190, z: 1.0 }; };
         else o.cam = fixed(A.x, -190, 1.1);
         return o;
@@ -748,7 +754,7 @@
   function drawScene(sc, u, dt) {
     var VW = S.VW, VH = S.VH, shot = sc.shots[shotIdx];
     ctx.save(); ctx.setTransform(S.SC, 0, 0, S.SC, 0, 0);
-    cam.roll = shot.roll ? shot.roll * Math.sin(S.time * 0.9) : 0;
+    cam.roll = shot.roll || 0; // intentional, stable composition tilt; never oscillate the horizon.
     if (sc.world) sc.world(shot.mode, u);
     inkWorld();
     // depth of field: soften the background behind close-ups
@@ -760,7 +766,7 @@
       c.t += dt; var zd = c.zd || 0, yw = cam.yaw || 0, s0 = c.s, y0 = c.y, v0 = c.view, f0 = c.face;
       if (zd) { c.s = (s0 || 1) * (1 + 0.55 * zd); c.y = (y0 || 0) + zd * 90; }
       if (c.orbit) { /* camera orbit: the character turns with the camera (front -> 3/4 -> side) */ if (Math.abs(yw) > 0.45) { c.view = "side"; c.face = yw > 0 ? -1 : 1; } else c.view = "front"; }
-      CH.draw(c); c.s = s0; c.y = y0; c.view = v0; c.face = f0; }); }); });
+      if (shot.silhouette) { ctx.save(); ctx.filter = "brightness(0.22) saturate(0.18) contrast(1.18)"; CH.draw(c); ctx.restore(); } else CH.draw(c); c.s = s0; c.y = y0; c.view = v0; c.face = f0; }); }); });
     // crown flight in the coronation
     if (sc.chapter === "Crown" && u > 0.46 && u < 0.6) { var f = ease((u - 0.46) / 0.14); S.layer(1, function () { var sx = Q.x - 36, sy = -300, ex = A.x + 4, ey = -300; var x = lerp(sx, ex, f), y = lerp(sy, ey, f) - Math.sin(f * Math.PI) * 60, g = ctx.createLinearGradient(0, y - 30, 0, y + 10); g.addColorStop(0, "#fff1b0"); g.addColorStop(1, "#c8962a"); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 30, y + 8); ctx.lineTo(x - 32, y - 18); ctx.lineTo(x - 17, y - 4); ctx.lineTo(x - 8, y - 30); ctx.lineTo(x, y - 8); ctx.lineTo(x + 8, y - 30); ctx.lineTo(x + 17, y - 4); ctx.lineTo(x + 32, y - 18); ctx.lineTo(x + 30, y + 8); ctx.closePath(); ctx.fill(); ctx.strokeStyle = "#7a5a1a"; ctx.lineWidth = 2; ctx.stroke(); ctx.save(); ctx.globalCompositeOperation = "lighter"; var gl = S.rgrad(x, y - 10, 4, 90, [[0, "rgba(255,230,140,.7)"], [1, "rgba(255,230,140,0)"]]); ctx.fillStyle = gl; ctx.fillRect(x - 100, y - 110, 200, 200); ctx.restore(); }); }
     S.layer(1, function () { drawSparks(dt); });

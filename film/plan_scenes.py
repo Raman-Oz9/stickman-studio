@@ -194,6 +194,13 @@ def plan(text):
                 "camera_intent": camera_intent
             })
         beat_counter += len(sub_clauses)
+    # lock the historical era across the whole script (no ancient -> medieval flips mid-story)
+    from collections import Counter
+    hist = Counter(sc["era"] for sc in scenes if sc["era"] in ("ancient", "medieval"))
+    if len(hist) == 2:
+        main = hist.most_common(1)[0][0]
+        for sc in scenes:
+            if sc["era"] in ("ancient", "medieval"): sc["era"] = main
     return scenes
 
 if __name__ == "__main__":

@@ -340,4 +340,14 @@ STICKMAN STUDIO • CINEMATIC CAMERA & STORYTELLING SKILL                       
 
 
 STICKMAN STUDIO • CINEMATIC CAMERA & STORYTELLING SKILL                                                                                  Page 8
-
+
+
+15. MASTER 2D VISUAL STYLE & CAMERA CONTINUITY ADDENDUM
+
+Follow docs/MASTER_2D_CINEMATIC_PRODUCTION_STANDARD.md. The production look is premium hand-drawn illustrated animation: controlled ink contours, painted environments, clear silhouettes, layered shading, foreground/middle/background separation, atmospheric perspective and restrained filmic grading. Every location must feel like a connected world, not a static card.
+
+Choose establishing, elevated/aerial, low-angle, ground-level, tracking, over-the-shoulder, close-up, detail, pull-back, orbit, silhouette and occasional Dutch-angle compositions according to the narration. Every move must have a subject, a path, an easing curve and a story purpose. Preserve screen direction and subject visibility. Avoid abrupt zoom jumps, random shake, unexplained scale changes and accidental cropping.
+
+Parallax must be depth-aware: foreground moves faster than the action plane; distant scenery moves more slowly. Animate only story-relevant environmental motion (clouds, foliage, water, flags, smoke, weather, birds, crowds, vehicles, fire and dust). Lighting and grade must match time, weather, geography and era. Inspect frames for continuity and readability before approving a render.
+
+Implementation note: film/studio.html uses a layered 2D canvas. Aerial and overhead compositions are simulated by elevated framing, zoom and parallax; they are not a physical 3D camera pitch.

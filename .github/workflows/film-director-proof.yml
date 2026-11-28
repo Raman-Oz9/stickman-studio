@@ -1,0 +1,46 @@
+name: 2D cinematic director proof
+on:
+  push:
+    branches: ["chatgpt/master-2d-cinematic-standard"]
+    paths:
+      - "film/plan_scenes.py"
+      - "film/test_plan.py"
+      - "film/studio_story.js"
+      - "film/director-proof.mjs"
+      - "film/studio_*.js"
+      - "film/studio.html"
+      - "docs/MASTER_2D_CINEMATIC_PRODUCTION_STANDARD.md"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Check JavaScript and Python syntax
+        run: bash film/check.sh
+      - name: Test narrative camera planning
+        working-directory: film
+        run: python3 -m unittest -v test_plan.py
+      - name: Install browser renderer
+        working-directory: film
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Plan representative story
+        run: python3 film/plan_scenes.py docs/scripts/ancient.txt film/director-proof-plan.json
+      - name: Render 2D cinematic proof frames
+        run: node film/director-proof.mjs director-proof-plan.json director-proof
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: master-2d-cinematic-proof
+          path: film/director-proof/
+          if-no-files-found: warn
+          retention-days: 7

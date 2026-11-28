@@ -95,30 +95,30 @@ def pick(tbl, t, default):
 def camera_intent_for(loc, act, text, quote=None):
     """Choose a camera approach from narrative meaning, not a blind repeating cycle."""
     low = text.lower()
-    if quote or re.search(r"\\b(shocked|terrified|surprised|whispered|discovered|realised|realized)\\b", low):
-        return "reaction" if quote or re.search(r"\\b(shocked|terrified|surprised|whispered)\\b", low) else "detail"
-    if re.search(r"\\b(army|armies|crowd|marketplace|market|fleet|soldiers|settlement|procession)\\b", low):
-        return "overhead"
-    if re.search(r"\\b(king|queen|pharaoh|castle|fortress|palace|monument|towering|colossal|giant)\\b", low):
-        return "low_angle"
-    if re.search(r"\\b(aerial|overhead|swept over|flew over|from above|panorama|skyline|entire kingdom|vast landscape)\\b", low):
-        return "aerial"
-    if act in ("march", "explore") or re.search(r"\\b(travelled|traveled|journeyed|crossed|rode|riding|driving|sailed|running|walking|followed|moved through)\\b", low):
-        return "tracking"
-    if re.search(r"\\b(found|finds|noticed|examined|revealed|uncovered|secret|clue|detail|object)\\b", low):
+    if quote or re.search(r"\b(shocked|terrified|surprised|whispered)\b", low):
+        return "reaction"
+    if re.search(r"\b(discovered|realised|realized|found|finds|noticed|examined|revealed|uncovered|secret|clue|detail|object)\b", low):
         return "detail"
+    if re.search(r"\b(army|armies|crowd|marketplace|market|fleet|soldiers|settlement|procession)\b", low):
+        return "overhead"
+    if re.search(r"\b(king|queen|pharaoh|castle|fortress|palace|monument|towering|colossal|giant)\b", low):
+        return "low_angle"
+    if re.search(r"\b(aerial|overhead|swept over|flew over|from above|panorama|skyline|entire kingdom|vast landscape)\b", low):
+        return "aerial"
+    if act in ("march", "explore") or re.search(r"\b(travelled|traveled|journeyed|crossed|rode|riding|driving|sailed|running|walking|followed|moved through)\b", low):
+        return "tracking"
     if loc in ("cliff", "space", "ocean", "snow", "volcano"):
         return "aerial"
-    if re.search(r"\\b(sunset|sunrise|dusk|backlit|silhouette)\\b", low):
+    if re.search(r"\b(sunset|sunrise|dusk|backlit|silhouette)\b", low):
         return "establishing"
-    return CAMERA_INTENTS[i % len(CAMERA_INTENTS)]
+    return "establishing"
 
 
 def shots_for(loc, act, i, quote, text="", intent=None):
     """Translate the director's intent into executable, continuous camera moves."""
     if quote: return ["ots", "closeup", "pull"]
     if act == "fight":
-        return ["wide", "dutch", "follow"] if re.search(r"\\b(storm|chaos|chaotic|battlefield)\\b", text, re.I) else ["wide", "ots", "closeup"]
+        return ["wide", "dutch", "follow"] if re.search(r"\b(storm|chaos|chaotic|battlefield)\b", text, re.I) else ["wide", "ots", "closeup"]
     if act == "kneel": return ["back", "closeup", "crane"]
     if intent == "reaction": return ["ots", "closeup", "pull"]
     if intent == "overhead": return ["high", "aerial", "crane"]
@@ -127,6 +127,7 @@ def shots_for(loc, act, i, quote, text="", intent=None):
     if intent == "tracking": return ["establishing", "follow", "side"]
     if intent == "detail": return ["push", "closeup", "pull"]
     if intent == "orbit": return ["orbit", "follow", "closeup"]
+    if intent == "establishing": return ["establishing", "aerial", "follow"]
     if act in ("march", "explore"): return ["approach", "follow", "back"]
     if loc in ("cliff", "space", "ocean"): return ["aerial", "orbit", "crane"]
     cyc = [["establishing", "approach", "closeup"], ["crane", "orbit", "closeup"], ["back", "ots", "wide"], ["follow", "orbit", "closeup"]]

@@ -53,13 +53,16 @@ def seamless(im):
 jobs = []
 for k, v in M["props"].items(): jobs.append(("prop", k, f"{v}. {M['style_prop']}"))
 for k, v in M["textures"].items(): jobs.append(("tex", k, f"{v}. {M['style_tex']}"))
+for k, v in M.get("styles", {}).items(): jobs.append(("style", k, v))
 for k, v in M["backgrounds"].items(): jobs.append(("bg", k, f"{v}. {M['style_bg']}"))
 ok = fail = 0
 for kind, k, prompt in jobs:
     name = f"{kind}_{k}.png"; fp = os.path.join(OUT, name)
+    if kind == "style": os.makedirs(os.path.join(OUT, "..", "..", "docs", "style_samples"), exist_ok=True); fp = os.path.join(OUT, "..", "..", "docs", "style_samples", name)
     if os.path.exists(fp) or (only and not any(o in name for o in only)): continue
     im = gen(prompt, abs(hash(k)) % 100000)
     if im is None: fail += 1; print("FAIL", name); continue
+    if kind == "style": im.save(os.path.join(OUT, "..", "..", "docs", "style_samples", name), optimize=True); ok += 1; print("ok", name); continue
     if kind == "prop": im = cutout(im)
     elif kind == "tex": im = seamless(im)
     else:

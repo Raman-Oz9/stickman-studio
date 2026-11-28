@@ -1,6 +1,7 @@
 // Studio engine: illustrated, rigged characters (flat-vector, soft shading, rim light, expressive faces with teeth)
 var CH = (function () {
   var S = ST, ctx = S.ctx, dk = S.dk, lt = S.lt, mix = S.mix, tint = S.tint;
+  var SILC = "#0c0a12"; if (window.__sil) { dk = function () { return SILC; }; lt = function (c) { return "#1c1826"; }; mix = function () { return SILC; }; tint = function () { return SILC; }; }
   var KIND = {
     alex:  { skin: "#f2c7a3", hair: "#7b4a22", style: "curly", tunic: "#f6f0e4", trim: "#d8a73a", cape: "#b5242c", eye: "#3b78a8", shoe: "#6b4a2a", head: "laurel", armband: true, w: 1 },
     alexc: { skin: "#f2c7a3", hair: "#7b4a22", style: "curly", tunic: "#f6f0e4", trim: "#d8a73a", cape: "#b5242c", eye: "#3b78a8", shoe: "#6b4a2a", head: "crown", armband: true, w: 1 },
@@ -11,7 +12,7 @@ var CH = (function () {
   };
   var HEAD_R = 44, UA = 60, FA = 58, TH = 66, SH = 66;
   var SUITS = {}, GEAR = {}, ACC = {}, ITEMS = {};
-  var INK = true, INKC = "#15110f", HEADW = "#fdfcf8"; // ink-stickman style: white round head, thick ink outline, thin black limbs, flat clothes
+  var INK = true, INKC = window.__sil ? "#0c0a12" : "#15110f", HEADW = window.__sil ? "#0c0a12" : "#fdfcf8"; // ink-stickman style: white round head, thick ink outline, thin black limbs, flat clothes
   var curSkin = null;
 
   function limb(x0, y0, x1, y1, w, col, edge, w1) {
